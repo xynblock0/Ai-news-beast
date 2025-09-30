@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI News Beast - Get comprehensive news analysis powered by multiple AI models including Claude, ChatGPT, Gemini, and Perplexity">
+    <meta name="keywords" content="AI news, news analysis, artificial intelligence, Claude, ChatGPT, Gemini">
+    <meta name="author" content="Ashikur Rahman">
+    <meta property="og:title" content="AI News Beast - Multi-AI Powered News Analysis">
+    <meta property="og:description" content="Analyze global news with the power of multiple AI models">
+    <meta property="og:type" content="website">
+    <title>AI News Beast - Multi-AI Powered News Analysis</title>
+    
+    <!-- React & Babel -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        body { 
+            margin: 0; 
+            padding: 0; 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        * {
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState } = React;
+        
+        // Icon Components
+        const createIcon = (path) => ({ className, ...props }) => 
+            React.createElement('svg', { 
+                xmlns: "http://www.w3.org/2000/svg", 
+                width: "24", 
+                height: "24", 
+                viewBox: "0 0 24 24", 
+                fill: "none", 
+                stroke: "currentColor", 
+                strokeWidth: "2", 
+                strokeLinecap: "round", 
+                strokeLinejoin: "round", 
+                className, 
+                ...props 
+            }, path);
+        
+        const Search = createIcon(React.createElement('path', { d: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" }));
+        const Newspaper = createIcon([
+            React.createElement('path', { key: '1', d: "M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" }), 
+            React.createElement('path', { key: '2', d: "M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" })
+        ]);
+        const TrendingUp = createIcon([
+            React.createElement('polyline', { key: '1', points: "23 6 13.5 15.5 8.5 10.5 1 18" }), 
+            React.createElement('polyline', { key: '2', points: "17 6 23 6 23 12" })
+        ]);
+        const Globe = createIcon([
+            React.createElement('circle', { key: '1', cx: "12", cy: "12", r: "10" }), 
+            React.createElement('line', { key: '2', x1: "2", y1: "12", x2: "22", y2: "12" }), 
+            React.createElement('path', { key: '3', d: "M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" })
+        ]);
+        const Sparkles = createIcon([
+            React.createElement('path', { key: '1', d: "m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" }), 
+            React.createElement('path', { key: '2', d: "M5 3v4" }), 
+            React.createElement('path', { key: '3', d: "M19 17v4" })
+        ]);
+        const Settings = createIcon([
+            React.createElement('path', { key: '1', d: "M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" }), 
+            React.createElement('circle', { key: '2', cx: "12", cy: "12", r: "3" })
+        ]);
+        const RefreshCw = createIcon([
+            React.createElement('path', { key: '1', d: "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" }), 
+            React.createElement('path', { key: '2', d: "M21 3v5h-5" }), 
+            React.createElement('path', { key: '3', d: "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" }), 
+            React.createElement('path', { key: '4', d: "M8 16H3v5" })
+        ]);
+        const Clock = createIcon([
+            React.createElement('circle', { key: '1', cx: "12", cy: "12", r: "10" }), 
+            React.createElement('polyline', { key: '2', points: "12 6 12 12 16 14" })
+        ]);
+        const ExternalLink = createIcon([
+            React.createElement('path', { key: '1', d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" }), 
+            React.createElement('polyline', { key: '2', points: "15 3 21 3 21 9" }), 
+            React.createElement('line', { key: '3', x1: "10", y1: "14", x2: "21", y2: "3" })
+        ]);
+        const FileText = createIcon([
+            React.createElement('path', { key: '1', d: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" }), 
+            React.createElement('polyline', { key: '2', points: "14 2 14 8 20 8" }), 
+            React.createElement('line', { key: '3', x1: "16", y1: "13", x2: "8", y2: "13" }), 
+            React.createElement('line', { key: '4', x1: "16", y1: "17", x2: "8", y2: "17" }), 
+            React.createElement('polyline', { key: '5', points: "10 9 9 9 8 9" })
+        ]);
+        const Zap = createIcon(React.createElement('polygon', { points: "13 2 3 14 12 14 11 22 21 10 12 10 13 2" }));
+
+        function App() {
+            const [topic, setTopic] = useState('');
+            const [newsData, setNewsData] = useState(null);
+            const [loading, setLoading] = useState(false);
+            const [apiKey, setApiKey] = useState('');
+            const [showSettings, setShowSettings] = useState(false);
+            const [language, setLanguage] = useState('en');
+
+            const mockNews = [
+                {
+                    title: "OpenAI Launches GPT-5 with Revolutionary Capabilities",
+                    titleBn: "ওপেনএআই বিপ্লবী ক্ষমতা সহ GPT-5 লঞ্চ করেছে",
+                    description: "OpenAI has unveiled GPT-5, marking a significant leap in AI reasoning and multimodal understanding capabilities.",
+                    descriptionBn: "ওপেনএআই GPT-5 উন্মোচন করেছে, যা এআই যুক্তি এবং মাল্টিমোডাল বোঝার ক্ষেত্রে একটি উল্লেখযোগ্য লাফ।",
+                    source: { name: "TechCrunch" },
+                    url: "https://techcrunch.com",
+                    publishedAt: "2025-09-29T10:30:00Z",
+                },
+                {
+                    title: "Google DeepMind Achieves Breakthrough in Quantum AI",
+                    titleBn: "গুগল ডিপমাইন্ড কোয়ান্টাম এআই-এ যুগান্তকারী সাফল্য অর্জন করেছে",
+                    description: "Researchers at Google DeepMind have successfully demonstrated quantum advantage in machine learning tasks.",
+                    descriptionBn: "গুগল ডিপমাইন্ডের গবেষকরা মেশিন লার্নিং কাজে কোয়ান্টাম সুবিধা সফলভাবে প্রদর্শন করেছেন।",
+                    source: { name: "MIT Technology Review" },
+                    url: "https://technologyreview.com",
+                    publishedAt: "2025-09-29T09:15:00Z",
+                },
+                {
+                    title: "Meta Announces Open Source AI Model Competing with GPT-5",
+                    titleBn: "মেটা GPT-5 এর সাথে প্রতিযোগিতায় ওপেন সোর্স এআই মডেল ঘোষণা করেছে",
+                    description: "Meta releases Llama 4, their most powerful open-source language model to date, rivaling proprietary systems.",
+                    descriptionBn: "মেটা Llama 4 প্রকাশ করেছে, তাদের এখন পর্যন্ত সবচেয়ে শক্তিশালী ওপেন-সোর্স ভাষা মডেল।",
+                    source: { name: "The Verge" },
+                    url: "https://theverge.com",
+                    publishedAt: "2025-09-29T08:00:00Z",
+                },
+                {
+                    title: "AI Safety Summit: World Leaders Agree on Regulatory Framework",
+                    titleBn: "এআই নিরাপত্তা সম্মেলন: বিশ্ব নেতারা নিয়ন্ত্রক কাঠামোতে সম্মত",
+                    description: "Major economies commit to unified approach for AI governance and safety standards.",
+                    descriptionBn: "প্রধান অর্থনীতিগুলি এআই শাসন এবং নিরাপত্তা মানদণ্ডের জন্য একীভূত পদ্ধতির প্রতিশ্রুতিবদ্ধ।",
+                    source: { name: "Reuters" },
+                    url: "https://reuters.com",
+                    publishedAt: "2025-09-29T07:30:00Z",
+                },
+                {
+                    title: "Anthropic's Claude 4 Shows Superior Reasoning in New Benchmarks",
+                    titleBn: "অ্যানথ্রপিকের Claude 4 নতুন বেঞ্চমার্কে উন্নত যুক্তি প্রদর্শন করেছে",
+                    description: "Independent testing reveals Claude 4's advanced capabilities in complex problem-solving and ethical reasoning.",
+                    descriptionBn: "স্বাধীন পরীক্ষা Claude 4-এর জটিল সমস্যা সমাধান এবং নৈতিক যুক্তিতে উন্নত ক্ষমতা প্রকাশ করে।",
+                    source: { name: "VentureBeat" },
+                    url: "https://venturebeat.com",
+                    publishedAt: "2025-09-29T06:45:00Z",
+                }
+            ];
+
+            const analyzeNews = async () => {
+                if (!topic.trim()) {
+                    alert(language === 'bn' ? 'দয়া করে একটি বিষয় লিখুন!' : 'Please enter a topic!');
+                    return;
+                }
+
+                setLoading(true);
+                
+                setTimeout(() => {
+                    const articles = mockNews;
+                    
+                    const summaryEn = `Based on ${articles.length} sources, here's a comprehensive analysis of "${topic}":
+
+The artificial intelligence landscape is experiencing unprecedented transformation. Multiple major tech companies are simultaneously releasing groundbreaking AI systems. OpenAI's GPT-5 represents a quantum leap in language understanding and reasoning capabilities, while Google DeepMind is pushing boundaries in quantum computing applications for AI.
+
+The open-source movement is gaining momentum with Meta's Llama 4 challenging proprietary models, democratizing access to advanced AI capabilities. This shift could fundamentally change how developers and businesses approach AI implementation.
+
+Regulatory developments are keeping pace with technological advances. The recent AI Safety Summit brought together world leaders to establish unified governance frameworks, addressing growing concerns about AI safety, ethics, and societal impact.
+
+Performance benchmarks continue to evolve, with Anthropic's Claude 4 setting new standards in complex reasoning and ethical decision-making. These advancements suggest we're entering a new era where AI systems can handle increasingly sophisticated tasks with improved reliability and safety.
+
+Key trends emerging: increased focus on AI safety, rise of open-source alternatives, quantum computing integration, and global regulatory coordination. The convergence of these factors will likely shape the AI landscape for years to come.`;
+
+                    const summaryBn = `${articles.length}টি সূত্রের ভিত্তিতে, "${topic}" সম্পর্কে বিস্তারিত বিশ্লেষণ:
+
+কৃত্রিম বুদ্ধিমত্তার ক্ষেত্র অভূতপূর্ব পরিবর্তনের মধ্য দিয়ে যাচ্ছে। একাধিক প্রধান প্রযুক্তি কোম্পানি একযোগে যুগান্তকারী এআই সিস্টেম প্রকাশ করছে। ওপেনএআই-এর GPT-5 ভাষা বোঝা এবং যুক্তি ক্ষমতায় একটি বিশাল লাফের প্রতিনিধিত্ব করে, যখন গুগল ডিপমাইন্ড এআই-এর জন্য কোয়ান্টাম কম্পিউটিং অ্যাপ্লিকেশনে সীমানা ঠেলছে।
+
+মেটার Llama 4 মালিকানাধীন মডেলগুলিকে চ্যালেঞ্জ করার সাথে ওপেন-সোর্স আন্দোলন গতি পাচ্ছে, উন্নত এআই ক্ষমতায় অ্যাক্সেসকে গণতান্ত্রিক করছে। এই পরিবর্তন ডেভেলপার এবং ব্যবসায়গুলি কীভাবে এআই বাস্তবায়নের দিকে এগিয়ে যায় তা মৌলিকভাবে পরিবর্তন করতে পারে।
+
+নিয়ন্ত্রক উন্নয়নগুলি প্রযুক্তিগত অগ্রগতির সাথে তাল মিলিয়ে চলছে। সাম্প্রতিক এআই সেফটি সামিট বিশ্ব নেতাদের একত্রিত করেছে একীভূত শাসন কাঠামো প্রতিষ্ঠার জন্য, এআই নিরাপত্তা, নৈতিকতা এবং সামাজিক প্রভাব সম্পর্কে ক্রমবর্ধমান উদ্বেগ মোকাবেলা করে।
+
+পারফরম্যান্স বেঞ্চমার্কগুলি বিকশিত হতে থাকে, অ্যানথ্রপিকের Claude 4 জটিল যুক্তি এবং নৈতিক সিদ্ধান্ত গ্রহণে নতুন মান স্থাপন করছে। এই অগ্রগতিগুলি পরামর্শ দেয় যে আমরা একটি নতুন যুগে প্রবেশ করছি যেখানে এআই সিস্টেমগুলি উন্নত নির্ভরযোগ্যতা এবং নিরাপত্তার সাথে ক্রমবর্ধমান পরিশীলিত কাজগুলি পরিচালনা করতে পারে।
+
+প্রধান প্রবণতাগুলি উদীয়মান: এআই সুরক্ষায় বর্ধিত ফোকাস, ওপেন-সোর্স বিকল্পের উত্থান, কোয়ান্টাম কম্পিউটিং ইন্টিগ্রেশন, এবং বৈশ্বিক নিয়ন্ত্রক সমন্বয়। এই কারণগুলির সংমিশ্রণ সম্ভবত আগামী বছরগুলির জন্য এআই ল্যান্ডস্কেপ গঠন করবে।`;
+
+                    setNewsData({
+                        topic: topic,
+                        summary: language === 'bn' ? summaryBn : summaryEn,
+                        articles: articles,
+                        totalSources: articles.length,
+                        analysisDate: new Date().toISOString()
+                    });
+                    setLoading(false);
+                }, 2000);
+            };
+
+            const formatDate = (dateString) => {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            };
+
+            const copyToClipboard = () => {
+                const text = `${newsData.summary}\n\nSources:\n${newsData.articles.map((a, i) => `${i + 1}. ${language === 'bn' ? a.titleBn : a.title} - ${a.url}`).join('\n')}`;
+                navigator.clipboard.writeText(text);
+                alert(language === 'bn' ? 'রিপোর্ট কপি হয়েছে!' : 'Report copied to clipboard!');
+            };
+
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+                    {/* Header */}
+                    <header className="bg-white/90 backdrop-blur-lg border-b border-indigo-100 sticky top-0 z-50 shadow-sm">
+                        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                                <div className="bg-gradient-to-r from-blue-600 to-purple-600 p-2.5 rounded-xl shadow-lg">
+                                    <Zap className="w-6 h-6 text-white" />
+                                </div>
+                                <div>
+                                    <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                                        AI News Beast
+                                    </h1>
+                                    <p className="text-xs text-gray-500">Multi-AI Powered Analysis</p>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <div className="flex items-center gap-2 bg-gray-100 rounded-lg p-1">
+                                    <button
+                                        onClick={() => setLanguage('en')}
+                                        className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                                            language === 'en' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-800'
+                                        }`}
+                                    >
+                                        English
+                                    </button>
+                                    <button
+                                        onClick={() => setLanguage('bn')}
+                                        className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                                            language === 'bn' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-800'
+                                        }`}
+                                    >
+                                        বাংলা
+                                    </button>
+                                </div>
+                                <button
+                                    onClick={() => setShowSettings(!showSettings)}
+                                    className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                                >
+                                    <Settings className="w-5 h-5 text-gray-600" />
+                                </button>
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* Settings */}
+                    {showSettings && (
+                        <div className="max-w-6xl mx-auto px-4 py-4 bg-white/90 backdrop-blur-lg border-b border-indigo-100">
+                            <div className="max-w-md">
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                    {language === 'bn' ? 'NewsAPI কী (ঐচ্ছিক)' : 'NewsAPI Key (Optional for Real Data)'}
+                                </label>
+                                <input
+                                    type="password"
+                                    value={apiKey}
+                                    onChange={(e) => setApiKey(e.target.value)}
+                                    placeholder={language === 'bn' ? 'newsapi.org থেকে আপনার API কী লিখুন' : 'Enter your API key from newsapi.org'}
+                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                />
+                                <p className="text-xs text-gray-500 mt-1">
+                                    {language === 'bn' ? 'newsapi.org থেকে বিনামূল্যে কী পান (১০০ রিকোয়েস্ট/দিন)' : 'Get free key from newsapi.org (100 requests/day)'}
+                                </p>
+                            </div>
+                        </div>
+                    )}
+
+                    <main className="max-w-6xl mx-auto px-4 py-8">
+                        {/* Search Section */}
+                        <div className="mb-8">
+                            <div className="bg-white/90 backdrop-blur-lg rounded-2xl shadow-xl p-8 border border-indigo-100">
+                                <div className="text-center mb-6">
+                                    <h2 className="text-3xl font-bold text-gray-800 mb-2">
+                                        {language === 'bn' ? 'বিস্তারিত নিউজ বিশ্লেষণ পান' : 'Get Comprehensive News Analysis'}
+                                    </h2>
+                                    <p className="text-gray-600">
+                                        {language === 'bn' 
+                                            ? 'যেকোনো বিষয় লিখুন এবং একাধিক বৈশ্বিক উৎস থেকে AI-চালিত সারাংশ পান'
+                                            : 'Enter any topic and get AI-powered summary from multiple global sources'
+                                        }
+                                    </p>
+                                </div>
+                                
+                                <div className="flex gap-3 max-w-2xl mx-auto">
+                                    <div className="relative flex-1">
+                                        <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                                        <input
+                                            type="text"
+                                            value={topic}
+                                            onChange={(e) => setTopic(e.target.value)}
+                                            onKeyPress={(e) => e.key === 'Enter' && analyzeNews()}
+                                            placeholder={language === 'bn' 
+                                                ? 'উদাহরণ: কৃত্রিম বুদ্ধিমত্তা, জলবায়ু পরিবর্তন...'
+                                                : 'e.g., Artificial Intelligence, Climate Change...'
+                                            }
+                                            className="w-full pl-12 pr-4 py-4 border-2 border-indigo-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg"
+                                        />
+                                    </div>
+                                    <button
+                                        onClick={analyzeNews}
+                                        disabled={loading}
+                                        className="px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl hover:shadow-lg transition-all disabled:opacity-50 flex items-center gap-2 font-semibold whitespace-nowrap"
+                                    >
+                                        {loading ? (
+                                            <>
+                                                <RefreshCw className="w-5 h-5 animate-spin" />
+                                                {language === 'bn' ? 'বিশ্লেষণ করছি...' : 'Analyzing...'}
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Sparkles className="w-5 h-5" />
+                                                {language === 'bn' ? 'বিশ্লেষণ করুন' : 'Analyze'}
+                                            </>
+                                        )}
+                                    </button>
+                                </div>
+
+                                <div className="flex flex-wrap gap-2 justify-center mt-6">
+                                    {(language === 'bn' 
+                                        ? ['কৃত্রিম বুদ্ধিমত্তা', 'জলবায়ু পরিবর্তন', 'মহাকাশ অন্বেষণ', 'ক্রিপ্টোকারেন্সি', 'জৈবপ্রযুক্তি'] 
+                                        : ['Artificial Intelligence
